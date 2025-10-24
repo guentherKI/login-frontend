@@ -20,7 +20,8 @@ const Register = () => {
     }
 
     try {
-      const response = await axios.post('http://localhost:3001/api/register', { username, password });
+      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001';
+      const response = await axios.post(`${apiUrl}/api/register`, { username, password });
       setSuccess(response.data.message);
       setUsername('');
       setPassword('');
