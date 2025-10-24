@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { Oval } from 'react-loader-spinner';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import axios from 'axios';
@@ -12,6 +12,7 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const rememberedUser = localStorage.getItem('rememberedUser');
@@ -27,7 +28,8 @@ const Login = () => {
     setError('');
 
     try {
-      const response = await axios.post('http://localhost:3001/api/login', { username, password });
+      const apiUrl = 'https://login-backend-vsx7.onrender.com';
+      const response = await axios.post(`${apiUrl}/api/login`, { username, password });
       const { token } = response.data;
 
       if (rememberMe) {
@@ -36,7 +38,15 @@ const Login = () => {
         localStorage.removeItem('rememberedUser');
       }
       localStorage.setItem('token', token);
-      navigate('/dashboard');
+
+      const queryParams = new URLSearchParams(location.search);
+      const redirectUri = queryParams.get('redirect_uri');
+
+      if (redirectUri) {
+        window.location.href = `${redirectUri}#token=${token}`;
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
       setError(err.response.data.message);
     }
